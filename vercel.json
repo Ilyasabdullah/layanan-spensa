@@ -1,1 +1,29 @@
-
+{
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/:slug([^./]+)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/apps.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60, must-revalidate"
+        }
+      ]
+    }
+  ]
+}
