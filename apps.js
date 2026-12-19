@@ -80,8 +80,8 @@ window.SPENSA_APPS = {
   'almanak': {
     title: 'Almanak',
     url: 'https://script.google.com/macros/s/AKfycbwDbaeU-ALVmvjjXV0sy-SgiLrNiVvslu9Z-xxZuT5GPTxKLH2at_fz5vYYJjQTjV5-/exec'
-  }
-  'Ekstrakurikuler': {
+  },
+  'ekstrakurikuler': {
     title: 'Ekstrakurikuler',
     url: 'https://script.google.com/macros/s/AKfycbxza7hRUEHOpi0W8NHLjTOS4RCCDx9Dza3aea4Nt8Zvc_ZYuo-9_9xc3XCJW09CdYtl/exec'
   }
