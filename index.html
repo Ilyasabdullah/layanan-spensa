@@ -1,1 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Layanan Digital | SMP Negeri 1 Maba</title>
+  <link rel="icon" href="https://lh3.googleusercontent.com/u/0/d/1obn6amnyiybXfl3XEQ0yLB8qDbF35-fV" />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #050c24;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      overflow: hidden;
+    }
+    #appFrame {
+      display: none;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      border: 0;
+      background: #ffffff;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(37, 99, 235, 0.3), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.2), transparent 40%),
+        #050c24;
+      overflow-y: auto;
+    }
+    .overlay.hidden { display: none; }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(155deg, rgba(24, 52, 126, 0.62), rgba(10, 21, 56, 0.92));
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      border-radius: 22px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(2, 8, 28, 0.65);
+    }
+    .logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(147, 197, 253, 0.55);
+      margin-bottom: 14px;
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 14px;
+      border: 3px solid rgba(147, 197, 253, 0.25);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    p { font-size: 13.5px; color: #cbd5e1; line-height: 1.6; margin-bottom: 18px; }
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(191, 219, 254, 0.35);
+    }
+    .btn-ghost {
+      display: inline-block;
+      margin-top: 10px;
+      color: #7dd3fc;
+      font-size: 12px;
+      text-decoration: none;
+    }
+    .btn-ghost:hover { text-decoration: underline; }
+    .app-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 14px 0 18px;
+      text-align: left;
+    }
+    .app-link {
+      display: block;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(6, 14, 38, 0.7);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .app-link:hover {
+      border-color: #38bdf8;
+      background: rgba(37, 99, 235, 0.35);
+      color: #ffffff;
+    }
+    .app-link.maint { opacity: 0.6; }
+    @media (max-width: 420px) {
+      .app-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <iframe
+    id="appFrame"
+    title="Layanan SMP Negeri 1 Maba"
+    allow="clipboard-read; clipboard-write; fullscreen"
+    allowfullscreen
+  ></iframe>
 
+  <div id="statusView" class="overlay">
+    <div class="card" id="cardBox">
+      <div class="spinner"></div>
+      <h1 id="statusTitle">Membuka Layanan...</h1>
+      <p id="statusDesc">Mohon tunggu sebentar.</p>
+      <a id="fallbackLink" class="btn-ghost" href="#" target="_blank" rel="noopener" style="display:none;">
+        Buka langsung jika halaman tidak muncul
+      </a>
+    </div>
+  </div>
+
+  <script src="/apps.js"></script>
+  <script>
+    (function () {
+      const PORTAL_URL = 'https://smpn1maba.sch.id';
+      const LOGO_URL = 'https://lh3.googleusercontent.com/u/0/d/1obn6amnyiybXfl3XEQ0yLB8qDbF35-fV';
+      const apps = window.SPENSA_APPS || {};
+      const slug = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase();
+
+      const frame = document.getElementById('appFrame');
+      const statusView = document.getElementById('statusView');
+      const cardBox = document.getElementById('cardBox');
+
+      function buildUrl(baseUrl) {
+        const qs = window.location.search;
+        if (!qs) return baseUrl;
+        const cleanQs = qs.replace(/^\?/, '');
+        return baseUrl + (baseUrl.indexOf('?') !== -1 ? '&' : '?') + cleanQs;
+      }
+
+      function renderCard(title, desc, showDirectory) {
+        cardBox.innerHTML = '';
+
+        const img = document.createElement('img');
+        img.src = LOGO_URL;
+        img.alt = 'Logo SMP Negeri 1 Maba';
+        img.className = 'logo';
+        cardBox.appendChild(img);
+
+        const h1 = document.createElement('h1');
+        h1.textContent = title;
+        cardBox.appendChild(h1);
+
+        const p = document.createElement('p');
+        p.textContent = desc;
+        cardBox.appendChild(p);
+
+        if (showDirectory) {
+          const list = document.createElement('div');
+          list.className = 'app-list';
+          Object.keys(apps).forEach(function (key) {
+            const item = apps[key];
+            const a = document.createElement('a');
+            a.className = 'app-link' + (item.maintenance ? ' maint' : '');
+            a.href = '/' + encodeURIComponent(key);
+            a.textContent = item.title + (item.maintenance ? ' (Maintenance)' : '');
+            list.appendChild(a);
+          });
+          cardBox.appendChild(list);
+        }
+
+        const btn = document.createElement('a');
+        btn.className = 'btn';
+        btn.href = PORTAL_URL;
+        btn.textContent = 'Kembali ke Portal Utama';
+        cardBox.appendChild(btn);
+      }
+
+      // 1. Jika dibuka tanpa slug: tampilkan daftar layanan
+      if (!slug) {
+        document.title = 'Direktori Layanan | SMP Negeri 1 Maba';
+        renderCard('Layanan Digital SMP Negeri 1 Maba', 'Pilih layanan yang ingin dibuka di bawah ini:', true);
+        return;
+      }
+
+      const app = apps[slug];
+
+      // 2. Jika slug tidak terdaftar
+      if (!app) {
+        document.title = 'Layanan Tidak Ditemukan | SMP Negeri 1 Maba';
+        renderCard('Layanan Tidak Ditemukan', 'Alamat "/' + slug + '" tidak terdaftar pada layanan sekolah.', true);
+        return;
+      }
+
+      document.title = app.title + ' | SMP Negeri 1 Maba';
+
+      // 3. Jika sedang maintenance
+      if (app.maintenance) {
+        renderCard(app.title + ' — Sedang Pemeliharaan', 'Layanan ini sedang diperbarui oleh admin sekolah. Silakan coba kembali beberapa saat lagi.', false);
+        return;
+      }
+
+      // 4. Jika URL belum diisi admin
+      if (!app.url || app.url.indexOf('GANTI_URL_') === 0) {
+        renderCard(app.title + ' — Belum Terhubung', 'URL Web App untuk layanan "' + slug + '" belum diisi pada file apps.js.', false);
+        return;
+      }
+
+      const targetUrl = buildUrl(app.url);
+
+      // 5. Jika aplikasi kamera/GPS (redirect langsung tanpa iframe)
+      if (app.redirect) {
+        window.location.replace(targetUrl);
+        return;
+      }
+
+      // 6. Muat aplikasi Google Apps Script layar penuh
+      document.getElementById('statusTitle').textContent = app.title;
+      document.getElementById('statusDesc').textContent = 'Menghubungkan ke aplikasi...';
+
+      const fallbackLink = document.getElementById('fallbackLink');
+      fallbackLink.href = targetUrl;
+
+      const slowTimer = setTimeout(function () {
+        fallbackLink.style.display = 'inline-block';
+      }, 4500);
+
+      frame.addEventListener('load', function () {
+        clearTimeout(slowTimer);
+        statusView.classList.add('hidden');
+      });
+
+      frame.style.display = 'block';
+      frame.src = targetUrl;
+    })();
+  </script>
+</body>
+</html>
