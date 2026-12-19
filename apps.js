@@ -13,8 +13,8 @@ window.SPENSA_APPS = {
     title: 'Absensi Siswa',
     url: 'https://script.google.com/macros/s/AKfycbyGuFy7N8zag_jw45vISQLsXx2oyjywa_3P9dcSWkODG5tzPw3pQTVq2OSn2rgYo2qC/exec',
   },
-  'presensi-kelas': {
-    title: 'Presensi Kelas',
+  'absensi-kelas': {
+    title: 'Absensi Kelas',
     url: 'https://script.google.com/macros/s/AKfycbzL8EPRLfoj0J7TT6D3f24rsBLhc-C_NWvS80S-HuuxUvu3gd_g77-yWUmn8N3OA-2j/exec'
   },
   'jadwal-kbm': {
