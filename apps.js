@@ -7,13 +7,11 @@ window.SPENSA_APPS = {
   },
   'absensi-guru': {
     title: 'Absensi Guru',
-    url: 'https://script.google.com/macros/s/AKfycbzfo33r7wnYx5qosu2nnprRtlrZdbnzKh8R421p2zaMvbPCbYI5Bu92Xo4pv56mthxPNg/exec',
-    redirect: true // Kamera & GPS: buka langsung tanpa iframe
+    url: 'https://script.google.com/macros/s/AKfycbzfo33r7wnYx5qosu2nnprRtlrZdbnzKh8R421p2zaMvbPCbYI5Bu92Xo4pv56mthxPNg/exec'
   },
   'absensi-siswa': {
     title: 'Absensi Siswa',
     url: 'https://script.google.com/macros/s/AKfycbyGuFy7N8zag_jw45vISQLsXx2oyjywa_3P9dcSWkODG5tzPw3pQTVq2OSn2rgYo2qC/exec',
-    redirect: true // Kamera & GPS: buka langsung tanpa iframe
   },
   'presensi-kelas': {
     title: 'Presensi Kelas',
