@@ -21,6 +21,10 @@ window.SPENSA_APPS = {
     title: 'Jadwal KBM',
     url: 'https://script.google.com/macros/s/AKfycbzB_nE-qevPczCUWvAYrw10XhRpQLYBajrrvmvWMPXk4rHleELZWWHOTrUYPuibi2VZ/exec'
   },
+  'ekstrakurikuler': {
+    title: 'Ekstrakurikuler',
+    url: 'https://script.google.com/macros/s/AKfycbxza7hRUEHOpi0W8NHLjTOS4RCCDx9Dza3aea4Nt8Zvc_ZYuo-9_9xc3XCJW09CdYtl/exec'
+  },
   'supervisi': {
     title: 'Supervisi',
     url: 'https://script.google.com/macros/s/AKfycbwmUiE8q8ALiAAUEl7-Std1YgPi2a_tdymgxQr-7UPf3HlmXf75mkKln1F3ndRQT5WQ/exec'
@@ -80,9 +84,5 @@ window.SPENSA_APPS = {
   'almanak': {
     title: 'Almanak',
     url: 'https://script.google.com/macros/s/AKfycbwDbaeU-ALVmvjjXV0sy-SgiLrNiVvslu9Z-xxZuT5GPTxKLH2at_fz5vYYJjQTjV5-/exec'
-  },
-  'ekstrakurikuler': {
-    title: 'Ekstrakurikuler',
-    url: 'https://script.google.com/macros/s/AKfycbxza7hRUEHOpi0W8NHLjTOS4RCCDx9Dza3aea4Nt8Zvc_ZYuo-9_9xc3XCJW09CdYtl/exec'
   }
 };
