@@ -3,20 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Layanan Digital | SMP Negeri 1 Maba</title>
+  <title>Menu Layanan Utama | SMP Negeri 1 Maba</title>
   <link rel="icon" href="https://lh3.googleusercontent.com/u/0/d/1obn6amnyiybXfl3XEQ0yLB8qDbF35-fV" />
   <link rel="preconnect" href="https://script.google.com" crossorigin />
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
   <style>
+    :root {
+      --bg-deep: #050c24;
+      --accent-cyan: #38bdf8;
+      --text-main: #ffffff;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+      --glass-border: rgba(125, 178, 255, 0.24);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     html, body {
       width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body.mode-app {
       height: 100%;
-      background: #050c24;
-      color: #ffffff;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       overflow: hidden;
     }
+
+    body.mode-directory {
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(37, 99, 235, 0.32) 0%, transparent 40%),
+        radial-gradient(circle at 86% 10%, rgba(56, 189, 248, 0.2) 0%, transparent 36%),
+        radial-gradient(circle at 50% 55%, rgba(29, 78, 216, 0.16) 0%, transparent 58%);
+      background-attachment: fixed;
+      overflow-x: clip;
+      overflow-y: auto;
+      line-height: 1.65;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* === DEKORASI DOT PATTERN === */
+    .bg-dots {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: radial-gradient(rgba(147, 197, 253, 0.16) 1.4px, transparent 1.4px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.45) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.45) 100%);
+      -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.45) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.45) 100%);
+    }
+    body.mode-directory .bg-dots { display: block; }
+
+    /* === IFRAME LAYAR PENUH === */
     #appFrame {
       display: none;
       width: 100%;
@@ -25,6 +68,8 @@
       border: 0;
       background: #ffffff;
     }
+
+    /* === OVERLAY LOADING / STATUS APP === */
     .overlay {
       position: fixed;
       inset: 0;
@@ -36,12 +81,13 @@
         radial-gradient(circle at 18% 15%, rgba(37, 99, 235, 0.3), transparent 45%),
         radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.2), transparent 40%),
         #050c24;
-      overflow-y: auto;
+      z-index: 20;
     }
     .overlay.hidden { display: none; }
-    .card {
+
+    .status-card {
       width: 100%;
-      max-width: 460px;
+      max-width: 440px;
       background: linear-gradient(155deg, rgba(24, 52, 126, 0.62), rgba(10, 21, 56, 0.92));
       border: 1px solid rgba(147, 197, 253, 0.28);
       border-radius: 22px;
@@ -49,7 +95,7 @@
       text-align: center;
       box-shadow: 0 20px 50px rgba(2, 8, 28, 0.65);
     }
-    .logo {
+    .status-logo {
       width: 58px;
       height: 58px;
       border-radius: 50%;
@@ -67,60 +113,371 @@
       animation: spin 0.75s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    h1 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
-    p { font-size: 13.5px; color: #cbd5e1; line-height: 1.6; margin-bottom: 18px; }
-    .btn {
-      display: inline-block;
-      padding: 10px 20px;
+    .status-card h1 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .status-card p { font-size: 13.5px; color: var(--text-soft); line-height: 1.6; margin-bottom: 18px; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 22px;
       border-radius: 99px;
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
       color: #ffffff;
-      text-decoration: none;
+      font-family: inherit;
       font-size: 13px;
       font-weight: 600;
       border: 1px solid rgba(191, 219, 254, 0.35);
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
     }
     .btn-ghost {
       display: inline-block;
       margin-top: 10px;
       color: #7dd3fc;
       font-size: 12px;
-      text-decoration: none;
     }
     .btn-ghost:hover { text-decoration: underline; }
-    .app-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin: 14px 0 18px;
-      text-align: left;
+
+    /* === TAMPILAN DIREKTORI MENU LAYANAN UTAMA === */
+    .dir-shell {
+      display: none;
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 46px;
     }
-    .app-link {
-      display: block;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: rgba(6, 14, 38, 0.7);
-      border: 1px solid rgba(147, 197, 253, 0.22);
-      color: #e2e8f0;
-      text-decoration: none;
-      font-size: 12.5px;
-      font-weight: 600;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .dir-shell.active { display: block; }
+
+    .dir-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding: 12px 18px;
+      border-radius: 99px;
+      background: rgba(8, 19, 54, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(147, 197, 253, 0.24);
+      box-shadow: 0 12px 32px rgba(2, 8, 28, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
-    .app-link:hover {
-      border-color: #38bdf8;
-      background: rgba(37, 99, 235, 0.35);
+    .dir-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14.5px;
       color: #ffffff;
     }
-    .app-link.maint { opacity: 0.6; }
-    @media (max-width: 420px) {
-      .app-list { grid-template-columns: 1fr; }
+    .dir-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(147, 197, 253, 0.55);
+      background: rgba(15, 34, 92, 0.8);
+    }
+    .dir-brand small {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      color: #93c5fd;
+      line-height: 1.2;
+    }
+    .btn-back-portal {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.32), rgba(29, 78, 216, 0.52));
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: 0.25s ease;
+    }
+    .btn-back-portal:hover {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      transform: translateY(-1px);
+    }
+
+    .dir-alert {
+      display: none;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(251, 146, 60, 0.4);
+      color: #fed7aa;
+      font-size: 13px;
+    }
+    .dir-alert.show { display: block; }
+
+    /* === FAVORIT BAR === */
+    .fav-section {
+      display: none;
+      margin-bottom: 24px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(12, 26, 70, 0.55);
+      border: 1px dashed rgba(250, 204, 21, 0.35);
+    }
+    .fav-section.has-items { display: block; }
+    .fav-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fde047;
+      margin-bottom: 12px;
+    }
+    .fav-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .fav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(20, 44, 108, 0.78);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: 0.2s ease;
+    }
+    .fav-pill:hover {
+      transform: translateY(-2px);
+      border-color: #60a5fa;
+      background: rgba(37, 99, 235, 0.45);
+    }
+    .fav-pill i { color: #60a5fa; }
+
+    /* === HEADER SECTION === */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-head h2 .title-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+    }
+    .section-sub { font-size: 12.5px; color: var(--text-muted); }
+
+    /* === SMART APP LAUNCHER GRID === */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px;
+    }
+    .menu-card {
+      --c-start: #3b82f6;
+      --c-end: #1d4ed8;
+      --c-glow: rgba(59, 130, 246, 0.55);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(160deg, rgba(24, 52, 124, 0.56) 0%, rgba(10, 21, 56, 0.86) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      border-radius: 20px;
+      padding: 24px 12px 26px;
+      text-align: center;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(2, 8, 28, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+    .menu-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 80%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+    .menu-card::after {
+      content: "";
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--c-start), var(--c-end));
+      box-shadow: 0 0 10px var(--c-glow);
+      opacity: 0.85;
+      transition: 0.3s ease;
+    }
+    .menu-card:hover {
+      transform: translateY(-6px);
+      background: linear-gradient(160deg, rgba(37, 79, 178, 0.72) 0%, rgba(14, 31, 82, 0.92) 100%);
+      border-color: rgba(147, 197, 253, 0.65);
+      box-shadow: 0 18px 36px rgba(2, 8, 28, 0.6), 0 0 24px var(--c-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .menu-card:hover::before { left: 140%; }
+    .menu-card:hover::after { width: 64px; opacity: 1; }
+    .menu-card.is-maintenance { opacity: 0.72; }
+    .menu-card.is-maintenance .icon-box { filter: grayscale(0.45); }
+
+    .pin-btn {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      cursor: pointer;
+      opacity: 0;
+      transition: 0.2s ease;
+      z-index: 3;
+    }
+    .menu-card:hover .pin-btn { opacity: 0.75; }
+    .pin-btn:hover { opacity: 1 !important; color: #fde047; }
+    .pin-btn.pinned { opacity: 1; color: #facc15; }
+
+    .icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--c-start) 0%, var(--c-end) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 22px var(--c-glow), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      transition: 0.3s ease;
+    }
+    .menu-card:hover .icon-box { transform: scale(1.08); filter: brightness(1.1); }
+
+    .menu-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: #ffffff;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .menu-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+    .menu-status .status-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .menu-status.st-baru { color: #6ee7b7; }
+    .menu-status.st-populer { color: #fcd34d; }
+    .menu-status.st-penting { color: #fda4af; }
+    .menu-status.st-maintenance { color: #fdba74; }
+    .menu-status.st-default { color: #94a3b8; }
+
+    /* === MODAL MAINTENANCE === */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 8, 24, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: linear-gradient(160deg, #10255c 0%, #081336 100%);
+      border: 1px solid rgba(147, 197, 253, 0.32);
+      padding: 28px;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .maint-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f97316, #b45309);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(249, 115, 22, 0.45);
+    }
+    .modal-box h3 { margin: 0 0 8px; color: #fdba74; font-size: 18px; }
+    .modal-box p { margin: 0 0 22px; font-size: 13px; line-height: 1.65; color: var(--text-soft); }
+
+    @media (max-width: 768px) {
+      body.mode-directory { background-attachment: scroll; }
+      .dir-topbar { border-radius: 20px; }
+      .pin-btn { opacity: 0.75; }
+    }
+    @media (max-width: 480px) {
+      .dir-shell { padding: 18px 14px 36px; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .menu-card { padding: 24px 10px 22px; }
+      .icon-box { width: 48px; height: 48px; font-size: 19px; border-radius: 14px; }
     }
   </style>
 </head>
-<body>
+<body class="mode-app">
+  <div class="bg-dots"></div>
+
+  <!-- IFRAME UNTUK LAYANAN AKTIF (/nama-app) -->
   <iframe
     id="appFrame"
     title="Layanan SMP Negeri 1 Maba"
@@ -128,8 +485,9 @@
     allowfullscreen
   ></iframe>
 
+  <!-- OVERLAY LOADING / STATUS SAAT MEMBUKA /nama-app -->
   <div id="statusView" class="overlay">
-    <div class="card" id="cardBox">
+    <div class="status-card" id="cardBox">
       <div class="spinner"></div>
       <h1 id="statusTitle">Membuka Layanan...</h1>
       <p id="statusDesc">Mohon tunggu sebentar.</p>
@@ -139,17 +497,122 @@
     </div>
   </div>
 
+  <!-- HALAMAN DIREKTORI MENU LAYANAN UTAMA (SAAT AKSES ROOT) -->
+  <main id="directoryView" class="dir-shell">
+    <header class="dir-topbar">
+      <div class="dir-brand">
+        <img src="https://lh3.googleusercontent.com/u/0/d/1obn6amnyiybXfl3XEQ0yLB8qDbF35-fV" alt="Logo SMP Negeri 1 Maba" />
+        <div>
+          SAKTI-SPENSA
+          <small>Layanan Digital SMP Negeri 1 Maba</small>
+        </div>
+      </div>
+      <a class="btn-back-portal" href="https://smpn1maba.sch.id">
+        <i class="fas fa-home"></i> Kembali ke Portal Utama
+      </a>
+    </header>
+
+    <div id="dirAlert" class="dir-alert"></div>
+
+    <!-- PINTASAN FAVORIT -->
+    <section id="favSection" class="fav-section">
+      <div class="fav-header">
+        <i class="fas fa-star"></i>
+        <span>Akses Cepat Favorit Anda</span>
+      </div>
+      <div id="favContainer" class="fav-grid"></div>
+    </section>
+
+    <!-- GRID KARTU LAYANAN -->
+    <section>
+      <div class="section-head">
+        <h2><span class="title-dot"></span> Menu Layanan Utama</h2>
+        <div class="section-sub">Klik ikon bintang pada kartu untuk menyematkan ke Akses Cepat</div>
+      </div>
+      <div id="menuGrid" class="menu-grid"></div>
+    </section>
+  </main>
+
+  <!-- MODAL MAINTENANCE -->
+  <div id="maintModal" class="modal-overlay">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="maint-icon"><i class="fas fa-tools"></i></div>
+      <h3 id="maintTitle">Sedang Pemeliharaan</h3>
+      <p>Layanan ini sedang dalam tahap pembaruan atau pemeliharaan oleh admin sekolah. Silakan coba kembali beberapa saat lagi.</p>
+      <button id="maintCloseBtn" class="btn-primary" type="button">Mengerti</button>
+    </div>
+  </div>
+
   <script src="/apps.js"></script>
   <script>
     (function () {
       const PORTAL_URL = 'https://smpn1maba.sch.id';
       const LOGO_URL = 'https://lh3.googleusercontent.com/u/0/d/1obn6amnyiybXfl3XEQ0yLB8qDbF35-fV';
+      const FAV_KEY = 'sakti_spensa_favs';
       const apps = window.SPENSA_APPS || {};
       const slug = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase();
+
+      const COLOR_PALETTES = {
+        blue:   { start: '#3b82f6', end: '#1d4ed8', glow: 'rgba(59, 130, 246, 0.55)' },
+        cyan:   { start: '#06b6d4', end: '#0369a1', glow: 'rgba(6, 182, 212, 0.55)' },
+        green:  { start: '#10b981', end: '#047857', glow: 'rgba(16, 185, 129, 0.55)' },
+        teal:   { start: '#14b8a6', end: '#0f766e', glow: 'rgba(20, 184, 166, 0.55)' },
+        orange: { start: '#f97316', end: '#c2410c', glow: 'rgba(249, 115, 22, 0.55)' },
+        amber:  { start: '#f59e0b', end: '#b45309', glow: 'rgba(245, 158, 11, 0.55)' },
+        gold:   { start: '#eab308', end: '#a16207', glow: 'rgba(234, 179, 8, 0.55)' },
+        yellow: { start: '#eab308', end: '#a16207', glow: 'rgba(234, 179, 8, 0.55)' },
+        purple: { start: '#8b5cf6', end: '#6d28d9', glow: 'rgba(139, 92, 246, 0.55)' },
+        indigo: { start: '#6366f1', end: '#4338ca', glow: 'rgba(99, 102, 241, 0.55)' },
+        pink:   { start: '#ec4899', end: '#be185d', glow: 'rgba(236, 72, 153, 0.55)' },
+        red:    { start: '#ef4444', end: '#b91c1c', glow: 'rgba(239, 68, 68, 0.55)' }
+      };
+
+      // Ikon & warna bawaan sesuai portal utama (tidak perlu edit apps.js yang sudah jadi)
+      const DEFAULT_VISUALS = {
+        'evoting':           { icon: 'fas fa-vote-yea',          color: 'indigo' },
+        'absensi-guru':      { icon: 'fas fa-chalkboard-teacher', color: 'green' },
+        'absensi-siswa':     { icon: 'fas fa-users',              color: 'teal' },
+        'absensi-kelas':     { icon: 'fas fa-user-check',         color: 'orange' },
+        'presensi-kelas':    { icon: 'fas fa-user-check',         color: 'orange' },
+        'jadwal-kbm':        { icon: 'fas fa-book-open',          color: 'cyan' },
+        'ekstrakurikuler':   { icon: 'fas fa-clock',              color: 'indigo' },
+        'ekskul':            { icon: 'fas fa-clock',              color: 'indigo' },
+        'supervisi':         { icon: 'fas fa-clipboard-check',    color: 'purple' },
+        'kalender-akademik': { icon: 'fas fa-calendar-alt',       color: 'blue' },
+        'konseling':         { icon: 'fas fa-user-friends',       color: 'pink' },
+        'e-korektor-pro':    { icon: 'fas fa-file-signature',     color: 'cyan' },
+        'leger-nilai':       { icon: 'fas fa-clipboard-list',     color: 'amber' },
+        'kartu-pelajar':     { icon: 'fas fa-id-card',            color: 'blue' },
+        'e-dokumen':         { icon: 'fas fa-folder-open',        color: 'amber' },
+        'game-interaktif':   { icon: 'fas fa-gamepad',            color: 'purple' },
+        'ppdb':              { icon: 'fas fa-file-signature',     color: 'green' },
+        'pengaduan':         { icon: 'fas fa-bullhorn',           color: 'red' },
+        'survei':            { icon: 'fas fa-star',               color: 'gold' },
+        'kelulusan':         { icon: 'fas fa-graduation-cap',     color: 'indigo' },
+        'kirim-berita':      { icon: 'fas fa-paper-plane',        color: 'orange' },
+        'almanak':           { icon: 'fas fa-calendar-check',     color: 'teal' }
+      };
 
       const frame = document.getElementById('appFrame');
       const statusView = document.getElementById('statusView');
       const cardBox = document.getElementById('cardBox');
+      const directoryView = document.getElementById('directoryView');
+      const dirAlert = document.getElementById('dirAlert');
+      const favSection = document.getElementById('favSection');
+      const favContainer = document.getElementById('favContainer');
+      const menuGrid = document.getElementById('menuGrid');
+      const maintModal = document.getElementById('maintModal');
+      const maintTitle = document.getElementById('maintTitle');
+      const maintCloseBtn = document.getElementById('maintCloseBtn');
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
       function buildUrl(baseUrl) {
         const qs = window.location.search;
@@ -158,13 +621,64 @@
         return baseUrl + (baseUrl.indexOf('?') !== -1 ? '&' : '?') + cleanQs;
       }
 
-      function renderCard(title, desc, showDirectory) {
-        cardBox.innerHTML = '';
+      function loadDirectoryAssets() {
+        const font = document.createElement('link');
+        font.rel = 'stylesheet';
+        font.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap';
+        document.head.appendChild(font);
 
+        const fa = document.createElement('link');
+        fa.rel = 'stylesheet';
+        fa.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';
+        document.head.appendChild(fa);
+      }
+
+      function loadFavorites() {
+        try {
+          const raw = localStorage.getItem(FAV_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveFavorites(list) {
+        try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function resolveVisual(key, item) {
+        const titleKey = String(item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const fallback = DEFAULT_VISUALS[key] || DEFAULT_VISUALS[titleKey] || { icon: 'fas fa-th-large', color: 'blue' };
+        const icon = item.icon || fallback.icon;
+        const colorKey = String(item.color || fallback.color || 'blue').trim().toLowerCase();
+        let palette = COLOR_PALETTES[colorKey] || COLOR_PALETTES.blue;
+        if (/^#[0-9a-f]{6}$/i.test(colorKey)) {
+          palette = { start: colorKey, end: colorKey, glow: 'rgba(96, 165, 250, 0.5)' };
+        }
+        return { icon: icon, palette: palette };
+      }
+
+      function resolveStatus(item) {
+        if (item.maintenance) {
+          return { label: item.status || 'Maintenance', cls: 'st-maintenance', isMaint: true };
+        }
+        const label = String(item.status || 'Aktif').trim();
+        const low = label.toLowerCase();
+        if (low.includes('maint') || low.includes('perbaik') || low.includes('off')) {
+          return { label: label, cls: 'st-maintenance', isMaint: true };
+        }
+        if (low.includes('baru') || low.includes('new')) return { label: label, cls: 'st-baru', isMaint: false };
+        if (low.includes('populer') || low.includes('hot')) return { label: label, cls: 'st-populer', isMaint: false };
+        if (low.includes('penting') || low.includes('wajib')) return { label: label, cls: 'st-penting', isMaint: false };
+        return { label: label || 'Aktif', cls: 'st-default', isMaint: false };
+      }
+
+      function renderStatusCard(title, desc) {
+        cardBox.innerHTML = '';
         const img = document.createElement('img');
         img.src = LOGO_URL;
         img.alt = 'Logo SMP Negeri 1 Maba';
-        img.className = 'logo';
+        img.className = 'status-logo';
         cardBox.appendChild(img);
 
         const h1 = document.createElement('h1');
@@ -175,66 +689,165 @@
         p.textContent = desc;
         cardBox.appendChild(p);
 
-        if (showDirectory) {
-          const list = document.createElement('div');
-          list.className = 'app-list';
-          Object.keys(apps).forEach(function (key) {
-            const item = apps[key];
-            const a = document.createElement('a');
-            a.className = 'app-link' + (item.maintenance ? ' maint' : '');
-            a.href = '/' + encodeURIComponent(key);
-            a.textContent = item.title + (item.maintenance ? ' (Maintenance)' : '');
-            list.appendChild(a);
-          });
-          cardBox.appendChild(list);
-        }
-
         const btn = document.createElement('a');
-        btn.className = 'btn';
-        btn.href = PORTAL_URL;
-        btn.textContent = 'Kembali ke Portal Utama';
+        btn.className = 'btn-primary';
+        btn.href = '/';
+        btn.textContent = 'Lihat Semua Layanan';
         cardBox.appendChild(btn);
+
+        const back = document.createElement('a');
+        back.className = 'btn-ghost';
+        back.style.display = 'block';
+        back.href = PORTAL_URL;
+        back.textContent = 'Kembali ke Portal Utama';
+        cardBox.appendChild(back);
       }
 
-      // 1. Jika dibuka tanpa slug: tampilkan daftar layanan
+      function openMaintModal(title) {
+        maintTitle.textContent = title + ' — Sedang Pemeliharaan';
+        maintModal.classList.add('open');
+      }
+
+      function closeMaintModal() {
+        maintModal.classList.remove('open');
+      }
+
+      maintCloseBtn.addEventListener('click', closeMaintModal);
+      maintModal.addEventListener('click', closeMaintModal);
+
+      function showDirectory(notFoundSlug) {
+        loadDirectoryAssets();
+        document.body.className = 'mode-directory';
+        statusView.classList.add('hidden');
+        directoryView.classList.add('active');
+
+        if (notFoundSlug) {
+          document.title = 'Layanan Tidak Ditemukan | SMP Negeri 1 Maba';
+          dirAlert.textContent = 'Alamat "/' + notFoundSlug + '" tidak terdaftar. Silakan pilih layanan yang tersedia di bawah ini.';
+          dirAlert.classList.add('show');
+        } else {
+          document.title = 'Menu Layanan Utama | SMP Negeri 1 Maba';
+        }
+
+        let favorites = loadFavorites();
+
+        function renderAll() {
+          const entries = Object.keys(apps).map(function (key) {
+            const item = apps[key] || {};
+            const vis = resolveVisual(key, item);
+            const st = resolveStatus(item);
+            return {
+              slug: key,
+              title: item.title || key,
+              url: item.url || '',
+              redirect: Boolean(item.redirect),
+              icon: vis.icon,
+              palette: vis.palette,
+              status: st
+            };
+          });
+
+          const favItems = entries.filter(function (e) {
+            return favorites.indexOf(e.title) !== -1 && !e.status.isMaint;
+          });
+          if (favItems.length > 0) {
+            favSection.classList.add('has-items');
+            favContainer.innerHTML = favItems.map(function (e) {
+              const targetHref = e.redirect ? esc(e.url) : ('/' + encodeURIComponent(e.slug));
+              return '<a class="fav-pill" href="' + targetHref + '">' +
+                '<i class="' + esc(e.icon) + '"></i>' +
+                '<span>' + esc(e.title) + '</span>' +
+              '</a>';
+            }).join('');
+          } else {
+            favSection.classList.remove('has-items');
+            favContainer.innerHTML = '';
+          }
+
+          menuGrid.innerHTML = entries.map(function (e) {
+            const isFav = favorites.indexOf(e.title) !== -1;
+            const maintCls = e.status.isMaint ? 'is-maintenance' : '';
+            const targetHref = e.status.isMaint
+              ? '#'
+              : (e.redirect ? esc(e.url) : ('/' + encodeURIComponent(e.slug)));
+            return '<a class="menu-card ' + maintCls + '" href="' + targetHref + '" data-title="' + esc(e.title) + '" data-maint="' + (e.status.isMaint ? '1' : '0') + '" ' +
+              'style="--c-start:' + e.palette.start + '; --c-end:' + e.palette.end + '; --c-glow:' + e.palette.glow + ';">' +
+              '<button type="button" class="pin-btn ' + (isFav ? 'pinned' : '') + '" data-pin="' + esc(e.title) + '" title="' + (isFav ? 'Hapus dari Favorit' : 'Sematkan ke Favorit') + '">' +
+                '<i class="fas fa-star"></i>' +
+              '</button>' +
+              '<div class="icon-box"><i class="' + esc(e.icon) + '"></i></div>' +
+              '<div class="menu-title">' + esc(e.title) + '</div>' +
+              '<div class="menu-status ' + e.status.cls + '"><span class="status-dot"></span>' + esc(e.status.label) + '</div>' +
+            '</a>';
+          }).join('');
+        }
+
+        menuGrid.addEventListener('click', function (ev) {
+          const pinBtn = ev.target.closest('.pin-btn');
+          if (pinBtn) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const title = pinBtn.getAttribute('data-pin');
+            const idx = favorites.indexOf(title);
+            if (idx > -1) favorites.splice(idx, 1);
+            else favorites.push(title);
+            saveFavorites(favorites);
+            renderAll();
+            return;
+          }
+          const card = ev.target.closest('.menu-card');
+          if (card && card.getAttribute('data-maint') === '1') {
+            ev.preventDefault();
+            openMaintModal(card.getAttribute('data-title') || 'Layanan');
+          }
+        });
+
+        renderAll();
+      }
+
+      // 1. Akses root (tanpa slug) -> tampilkan Menu Layanan Utama
       if (!slug) {
-        document.title = 'Direktori Layanan | SMP Negeri 1 Maba';
-        renderCard('Layanan Digital SMP Negeri 1 Maba', 'Pilih layanan yang ingin dibuka di bawah ini:', true);
+        showDirectory('');
         return;
       }
 
       const app = apps[slug];
 
-      // 2. Jika slug tidak terdaftar
+      // 2. Slug tidak terdaftar -> tampilkan grid + notifikasi
       if (!app) {
-        document.title = 'Layanan Tidak Ditemukan | SMP Negeri 1 Maba';
-        renderCard('Layanan Tidak Ditemukan', 'Alamat "/' + slug + '" tidak terdaftar pada layanan sekolah.', true);
+        showDirectory(slug);
         return;
       }
 
       document.title = app.title + ' | SMP Negeri 1 Maba';
 
-      // 3. Jika sedang maintenance
+      // 3. Layanan maintenance
       if (app.maintenance) {
-        renderCard(app.title + ' — Sedang Pemeliharaan', 'Layanan ini sedang diperbarui oleh admin sekolah. Silakan coba kembali beberapa saat lagi.', false);
+        renderStatusCard(
+          app.title + ' — Sedang Pemeliharaan',
+          'Layanan ini sedang diperbarui oleh admin sekolah. Silakan coba kembali beberapa saat lagi.'
+        );
         return;
       }
 
-      // 4. Jika URL belum diisi admin
+      // 4. URL belum diisi
       if (!app.url || app.url.indexOf('GANTI_URL_') === 0) {
-        renderCard(app.title + ' — Belum Terhubung', 'URL Web App untuk layanan "' + slug + '" belum diisi pada file apps.js.', false);
+        renderStatusCard(
+          app.title + ' — Belum Terhubung',
+          'URL Web App untuk layanan "' + slug + '" belum diisi pada file apps.js.'
+        );
         return;
       }
 
       const targetUrl = buildUrl(app.url);
 
-      // 5. Jika aplikasi kamera/GPS (redirect langsung tanpa iframe)
+      // 5. Aplikasi kamera/GPS -> buka langsung tanpa iframe
       if (app.redirect) {
         window.location.replace(targetUrl);
         return;
       }
 
-      // 6. Muat aplikasi Google Apps Script layar penuh
+      // 6. Muat aplikasi Apps Script layar penuh (tanpa memuat font/ikon direktori)
       document.getElementById('statusTitle').textContent = app.title;
       document.getElementById('statusDesc').textContent = 'Menghubungkan ke aplikasi...';
 
